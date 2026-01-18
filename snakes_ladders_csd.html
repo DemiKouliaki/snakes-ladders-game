@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<link rel="stylesheet" href="myStyle.css">
+	<script src="initBoard.js"></script>
+	<script src="game.js"></script>
+	<title>Snakes and Ladders Game</title>
+</head>
+<script>	
+	// variables
+	var redN=0;																		// new position of red pawn
+	var whiteN=0;
+	var redNold=0;																	// old position of red pawn
+	var whiteN2=0;
+	var diceNumber=0;																// number of the dice
+	var playerTurn=0;																// shows who plays, 0=red, 1=white
+	// Python effect variables, if a pawn lands on a python box, it doesn't get effected from the snakes anymore
+	var redPython = false;
+	var whitePython = false;
+
+	function roll(){																// roll the dice
+		var randNumber;
+		randNumber= Math.floor(Math.random() * 6) + 1;
+		return randNumber;
+	}
+	
+	function numberDice(){															// change the image of the dice
+		diceNumber=roll();
+		var img;
+		var Img = document.getElementById('imageDice');
+		var x = document.getElementById("dNumber");
+
+		switch(diceNumber){
+			case 1:
+					img="one";
+					x.innerHTML= 'ONE';
+					break;
+			case 2:
+					img="two";
+					x.innerHTML= 'TWO';
+					break;
+			case 3:
+					img="three";
+					x.innerHTML= 'THREE';
+					break;
+			case 4:
+					img="four";
+					x.innerHTML= 'FOUR';
+					break;
+			case 5:
+					img="five";
+					x.innerHTML= 'FIVE';
+					break;
+			case 6:
+					img="six";
+					x.innerHTML= 'SIX';
+					break;
+		}
+		Img.src= "ImagesDice/"+img+".png";
+		return Img;
+	}
+	
+	function getPlayerTurn(){														// get player turn and move the specific pawn
+		var x = document.getElementById("player");
+		
+		if(playerTurn===0){
+			x.innerHTML= 'RED PAWN';
+			moveRP();
+		}
+		else{
+			x.innerHTML= 'WHITE PAWN';
+			moveWP();
+		}    	
+	}
+	
+	function moveRP(){																// move the red pawn based on the dice number and the cell type
+		var leftboxes=0;															// how make boxes are left to reach 80
+		var	gobackboxes=0;															// how many boxes to go back if the pawn exceeds 80
+		redNold=redN;							
+		redN=redN+diceNumber;					
+		if (redN == 29 || redN == 46){												// check for the python effect
+    		redPython = true;
+		}
+		if(redPython==true) document.getElementById("pEffect").innerHTML = "ACTIVE";
+		else document.getElementById("pEffect").innerHTML = "NOT ACTIVE";
+		if(redN>80){																// if the dice number make the pawn exceed 80, take some steps back				
+			leftboxes=80-redNold;
+			gobackboxes=diceNumber-leftboxes;
+			redN=80-gobackboxes;
+			if(redN==whiteN){														// first check if the new position is the same as the other pawn
+				changePositionN(redN);
+			}
+			else{
+				changePosition1(redN);
+			}
+			if(redNold==whiteN&&redNold!=redN){										// then check if the old position is the same as the other pawn
+				changePosition2(redNold);
+			}
+			else if(redNold!=whiteN&&redNold!=redN){
+				changePosition3(redNold);
+			}
+		}
+		if(cells[redN].type=="Normal"){												// check the type of the cell
+			MRed();
+		}
+		else if(cells[redN].type=="Snake"){											// if python effect is active, just move the pawn normally, else make the pawn go down the snake
+			if(redPython){
+        		MRed();
+    		}
+    		else{
+				switch(redN){
+					case 13:
+							redN=11;
+							MRed();
+							break;
+					case 20:
+							redN=10;
+							MRed();
+							break;
+					case 28:
+							redN=7;
+							MRed();
+							break;
+					case 44:
+							redN=34;
+							MRed();
+							break;
+					case 58:
+							redN=48;
+							MRed();
+							break;
+					case 59:
+							redN=39;
+							MRed();
+							break;
+					case 65:
+							redN=25;
+							MRed();
+							break;
+					case 72:
+							redN=52;
+							MRed();
+							break;
+					case 78:														// special case to work properly
+							if (78 == whiteN){
+        						changePosition2(78);
+    						}
+							else{
+        						changePosition3(78);
+    						}
+							redN=69;
+							MRed();
+							break;
+				}
+			}
+		}
+		else if(cells[redN].type=="Ladders"){										// if the type of cell is ladder, move the pawn up the ladder
+			switch(redN){
+				case 5:
+							redN=33;
+							MRed();
+							break;
+				case 16:
+							redN=36;
+							MRed();
+							break;
+				case 21:
+							redN=61;
+							MRed();
+							break;
+				case 37:
+							redN=56;
+							MRed();
+							break;
+				case 42:
+							redN=53;
+							MRed();
+							break;
+				case 54:
+							redN=64;
+							MRed();
+							break;
+				case 60:
+							redN=80;
+							MRed();
+							break;
+				case 67:
+							redN=77;
+							MRed();
+							break;
+				case 73:
+							redN=76;
+							MRed();
+							break;
+			}
+		}
+	}
+
+	function MRed(){																// the changes of the GUI when the red pawn moves
+		if(redN==whiteN){
+			changePositionN(redN);
+		}
+		else{
+			changePosition1(redN);
+		}
+		if(redNold==whiteN&&redNold!=0){
+			changePosition2(redNold);
+		}
+		else if(redNold!=whiteN&&redNold!=0){
+			changePosition3(redNold);
+		}
+	}
+
+	function moveWP(){																// move the white pawn based on the dice number and the cell type
+		var leftboxes=0;															// how make boxes are left to reach 80
+		var gobackboxes=0;															// how many boxes to go back if the pawn exceeds 80 
+		whiteNold=whiteN;
+		
+		whiteN=whiteN+diceNumber;
+		if (whiteN == 29 || whiteN == 46 ){											// check for the python effect	
+		    whitePython = true;
+		}
+		if(whitePython==true) document.getElementById("pEffect").innerHTML = "ACTIVE";
+		else document.getElementById("pEffect").innerHTML = "NOT ACTIVE";
+		if(whiteN>80){ 																// if the dice number make the pawn exceed 80, take some steps back
+			leftboxes=80-whiteNold;
+			gobackboxes=diceNumber-leftboxes;
+			whiteN=80-gobackboxes;
+			if(redN==whiteN){
+				changePositionN(redN);
+			}
+			else{
+				changePosition2(whiteN);
+			}
+			if(whiteNold==redN&&whiteNold!=whiteN){
+				changePosition1(whiteNold);
+			}
+			else if(whiteNold!=redN&&whiteNold!=whiteN){
+				changePosition3(whiteNold);
+			}
+		}
+		if(cells[whiteN].type=="Normal"){											// check the type of the cell 
+			MWhite();
+		}
+		else if(cells[whiteN].type=="Snake"){										// if python effect is active, just move the pawn normally, else make the pawn go down the snake
+			if(whitePython){
+				MWhite();
+			}
+			else{
+				switch(whiteN){
+					case 13:
+							whiteN=11;
+							MWhite();
+							break;
+					case 20:
+							whiteN=10;
+							MWhite();
+							break;
+					case 28:
+							whiteN=7;
+							MWhite();
+							break;
+					case 44:
+							whiteN=34;
+							MWhite();
+							break;
+					case 58:
+							whiteN=48;
+							MWhite();
+							break;
+					case 59:
+							whiteN=39;
+							MWhite();
+							break;
+					case 65:
+							whiteN=25;
+							MWhite();
+							break;
+					case 72:
+							whiteN=52;
+							MWhite();
+							break;
+					case 78:													 	// special case to work properly
+							if (78 == redN){
+        						changePosition1(78);
+    						} 
+							else{
+        						changePosition3(78);
+    						}
+							whiteN=69;
+							MWhite();
+							break;
+				}
+			}
+		}
+		else if(cells[whiteN].type=="Ladders"){										// if the type of cell is ladder, move the pawn up the ladder 
+		switch(whiteN){
+				case 5:
+							whiteN=33;
+							MWhite();
+							break;
+				case 16:
+							whiteN=36;
+							MWhite();
+							break;
+				case 21:
+							whiteN=61;
+							MWhite();
+							break;
+				case 37:
+							whiteN=56;
+							MWhite();
+							break;
+				case 42:
+							whiteN=53;
+							MWhite();
+							break;
+				case 54:
+							whiteN=64;
+							MWhite();
+							break;
+				case 60:
+							whiteN=80;
+							MWhite();
+							break;
+				case 67:
+							whiteN=77;
+							MWhite();
+							break;
+				case 73:
+							whiteN=76;
+							MWhite();
+							break;
+			}
+		}
+	}
+
+	function MWhite(){																// the changes of the GUI when the white pawn moves
+		if(redN==whiteN){
+			changePositionN(redN);
+		}
+		else{
+			changePosition2(whiteN);
+		}
+		if(whiteNold==redN&&whiteNold!=0){
+			changePosition1(whiteNold);
+		}
+		else if(whiteNold!=redN&&whiteNold!=0){
+			changePosition3(whiteNold);
+		}
+	}
+
+	function hasPlayerWon(){											            // check if a pawn has reached 80 and give a message that the specific pawn has won	
+		if(redN===80){
+			alert("THE RED PAWN WON!!!");
+		}
+		if(whiteN===80){
+			alert("THE WHITE PAWN WON!!!");
+		}
+	}
+	
+	function  changePlayerTurn(){													// if dice number is 6 then play again, else change the turn
+		if(diceNumber!=6){
+   			if (playerTurn === 0){
+            	playerTurn = 1; 													// red finished turn so it is white plays
+        	} 
+			else{
+            	playerTurn = 0;  													// white finished turn so it is red plays
+        	}	
+		}
+	}
+
+	function updateGUI(){															// roll dice, move pawn, check win, change turn
+        numberDice();
+        getPlayerTurn();
+		hasPlayerWon();
+    	changePlayerTurn();
+	}
+	
+	function restartGame(){															// initialize all the things to restart the game
+		changePosition3(redN);
+		changePosition3(whiteN);
+		
+		redN=0;
+		whiteN=0;
+		redNold=0;
+		whiteN2=0;
+		diceNumber=1;
+		playerTurn=0;
+		var x = document.getElementById("dNumber");
+		var y = document.getElementById("player");
+		var z = document.getElementById("pEffect");
+		x.innerHTML='1';
+		y.innerHTML='PLAYER';
+		redPython = false;
+		whitePython = false;
+		z.innerHTML = "NOT ACTIVE";
+	}
+</script>
+<body onload="initBoard()">
+    <div class="game-container">
+        <!-- Board stays on the left -->
+        <div class="board-container">
+            <table id="mainTable"></table>
+        </div>
+        <!-- Info box on the right -->
+        <div class="info-box">
+            <h2 class="info">INFO BOX</h2>
+            <table>
+                <tr>
+                    <th>Player:</th>
+                    <td id="player">PLAYER</td>
+                </tr>
+                <tr>
+                    <th>Dice Number:</th>
+                    <td id="dNumber">NUMBER</td>
+                </tr>
+                <tr>
+                    <th>Python Effect:</th>
+                    <td id="pEffect">NOT ACTIVE</td>
+                </tr>
+            </table>
+            <!-- Dice and buttons -->
+            <img id="imageDice" src="ImagesDice/one.png" width="100" height="100">
+            <button id="button" class="Dice" onClick="updateGUI()">Roll Dice</button>
+            <button id="button1" class="Dice" onClick="restartGame()">Restart Game</button>
+        </div>
+    </div>
+</body>
+</html>
